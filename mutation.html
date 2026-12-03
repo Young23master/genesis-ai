@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENESIS AI | Protein Mutation Analyzer</title>
+<style>
+:root {
+  --gold: #f3ad36;
+  --orange: #ff7438;
+  --bg: #090b12;
+  --panel: #141824;
+  --text: #f5f6fa;
+  --mutant: #ff5876;
+  --normal: #42d9b0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 system-ui, sans-serif;
+}
+header {
+  padding: 28px 6%; border-bottom: 1px solid #303444;
+  background: linear-gradient(120deg,#171321,#25190e);
+}
+h1 { color: var(--gold); margin: 0; }
+main { max-width: 1100px; margin: auto; padding: 24px 16px; }
+.panel {
+  background: var(--panel); border: 1px solid #34394a;
+  border-radius: 14px; padding: 20px; margin: 16px 0;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px; }
+label { display: block; margin: 12px 0 5px; color: #d8dbea; }
+input, select, textarea {
+  width: 100%; padding: 11px; color: white; background: #0b0e17;
+  border: 1px solid #41485c; border-radius: 8px; font: inherit;
+}
+textarea { min-height: 125px; resize: vertical; }
+button {
+  background: var(--gold); color: #17110a; border: 0;
+  border-radius: 8px; padding: 11px 15px; margin: 10px 6px 0 0;
+  font-weight: 700; cursor: pointer;
+}
+button.secondary { background: #30394b; color: white; }
+button:disabled { opacity: .5; cursor: wait; }
+small, .muted { color: #aeb6c9; }
+.metric { font-size: 25px; color: var(--gold); font-weight: 700; }
+#status { white-space: pre-wrap; color: #f5bd65; }
+pre {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #090d15; border-radius: 8px; padding: 14px;
+}
+#alignment { overflow-wrap: anywhere; line-height: 2; }
+.changed { color: var(--mutant); background: #4b1d32; font-weight: bold; }
+.equal { color: var(--normal); }
+footer { text-align: center; color: #aeb6c9; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GENESIS AI</h1>
+  <div>Protein Mutation Analyzer · Colorectal Cancer Research</div>
+  <small>In-silico sequence analysis workspace</small>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>01 / Reference protein</h2>
+    <p>Retrieve a reference protein from UniProt or paste a FASTA sequence.</p>
+    <label for="accession">UniProt accession</label>
+    <input id="accession" value="P01116" placeholder="Example: P01116 (KRAS)">
+    <button id="fetchButton" onclick="fetchProtein()">Fetch reference protein</button>
+    <label for="normal">Normal/reference protein sequence</label>
+    <textarea id="normal" placeholder="Paste amino acid sequence or FASTA here"></textarea>
+    <div id="proteinInfo" class="muted"></div>
+  </section>
+
+  <section class="panel">
+    <h2>02 / Define a mutation</h2>
+    <p>For a substitution, enter the reference amino acid position and the new amino acid.</p>
+    <div class="grid">
+      <div>
+        <label for="position">Amino acid position (1-based)</label>
+        <input id="position" type="number" min="1" value="12">
+      </div>
+      <div>
+        <label for="newAA">New amino acid</label>
+        <select id="newAA">
+          <option value="D">D — Aspartic acid</option>
+          <option value="A">A — Alanine</option>
+          <option value="V">V — Valine</option>
+          <option value="E">E — Glutamic acid</option>
+          <option value="H">H — Histidine</option>
+          <option value="K">K — Lysine</option>
+          <option value="R">R — Arginine</option>
+          <option value="G">G — Glycine</option>
+          <option value="S">S — Serine</option>
+          <option value="T">T — Threonine</option>
+          <option value="L">L — Leucine</option>
+          <option value="I">I — Isoleucine</option>
+          <option value="M">M — Methionine</option>
+          <option value="F">F — Phenylalanine</option>
+          <option value="Y">Y — Tyrosine</option>
+          <option value="W">W — Tryptophan</option>
+          <option value="N">N — Asparagine</option>
+          <option value="Q">Q — Glutamine</option>
+          <option value="C">C — Cysteine</option>
+          <option value="P">P — Proline</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="generateMutation()">Generate mutant and compare</button>
+    <p class="muted">This creates a hypothetical substitution in the reference sequence.
+      Confirm real cancer variants against a curated source before reporting them as observed.</p>
+  </section>
+
+  <section class="panel">
+    <h2>03 / Mutated protein</h2>
+    <label for="mutant">Mutated amino acid sequence</label>
+    <textarea id="mutant" placeholder="Generated sequence appears here; you can also paste a sequence"></textarea>
+    <button onclick="compareSequences()">Compare sequences</button>
+    <button class="secondary" onclick="downloadReport()">Export report (.txt)</button>
+  </section>
+
+  <section class="panel">
+    <h2>04 / Analysis results</h2>
+    <div class="grid">
+      <div><small>Reference length</small><div id="lenN" class="metric">—</div></div>
+      <div><small>Mutant length</small><div id="lenM" class="metric">—</div></div>
+      <div><small>Different aligned positions</small><div id="diffCount" class="metric">—</div></div>
+      <div><small>Sequence identity</small><div id="identity" class="metric">—</div></div>
+    </div>
+    <h3>Alignment / differences</h3>
+    <div id="alignment">Load or paste sequences to begin.</div>
+    <h3>Detected changes</h3>
+    <pre id="changes">No comparison performed.</pre>
+    <p class="muted">This starter compares sequences position by position. Insertions and
+      deletions can shift downstream positions; use a proper alignment tool for those cases.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Research notes</h2>
+    <p>Sequence differences alone do not establish pathogenicity or clinical significance.
+      Record the reference accession, isoform, variant nomenclature, database evidence,
+      and analysis limitations in your project report.</p>
+    <p>Use curated databases such as ClinVar and COSMIC to investigate reported variants.
+      This page does not independently establish a cancer diagnosis.</p>
+  </section>
+</main>
+<footer>GENESIS AI · Human Genetics & Molecular Biology</footer>
+
+<script>
+let lastReport = "";
+
+function cleanSequence(value) {
+  return value
+    .split(/\r?\n/)
+    .filter(line => !line.trim().startsWith(">"))
+    .join("")
+    .replace(/\s/g, "")
+    .toUpperCase();
+}
+
+function validateSequence(seq) {
+  return seq.length > 0 &&
+    /^[ACDEFGHIKLMNPQRSTVWYBXZJUO*]+$/.test(seq);
+}
+
+async function fetchProtein() {
+  const accession = document.getElementById("accession").value.trim();
+  const status = document.getElementById("proteinInfo");
+  const button = document.getElementById("fetchButton");
+  if (!accession) {
+    status.textContent = "Enter a UniProt accession.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Connecting to UniProt...";
+  try {
+    const response = await fetch(
+      "https://rest.uniprot.org/uniprotkb/" +
+      encodeURIComponent(accession) + ".fasta"
+    );
+    if (!response.ok) throw new Error("Accession not found or service unavailable.");
+    const fasta = await response.text();
+    const seq = cleanSequence(fasta);
+    if (!validateSequence(seq)) throw new Error("Unexpected protein sequence format.");
+
+    document.getElementById("normal").value = seq;
+    status.textContent = fasta.split(/\r?\n/)[0] +
+      "\nSequence loaded: " + seq.length + " amino acids.";
+  } catch (error) {
+    status.textContent = "Could not retrieve sequence: " + error.message +
+      "\nCheck your connection and accession, or paste a FASTA sequence manually.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function generateMutation() {
+  const normal = cleanSequence(document.getElementById("normal").value);
+  const pos = Number(document.getElementById("position").value);
+  const newAA = document.getElementById("newAA").value;
+
+  if (!validateSequence(normal)) {
+    alert("Load or paste a valid protein sequence first.");
+    return;
+  }
+  if (!Number.isInteger(pos) || pos < 1 || pos > normal.length) {
+    alert("Position must be within the reference sequence.");
+    return;
+  }
+  const oldAA = normal[pos - 1];
+  if (!"ACDEFGHIKLMNPQRSTVWY".includes(oldAA) ||
+      ! "ACDEFGHIKLMNPQRSTVWY".includes(newAA)) {
+    alert("Choose a standard amino acid at a valid position.");
+    return;
+  }
+  if (oldAA === newAA) {
+    alert("The new amino acid is identical to the reference residue.");
+    return;
+  }
+
+  const mutant = normal.slice(0, pos - 1) + newAA + normal.slice(pos);
+  document.getElementById("mutant").value = mutant;
+  compareSequences();
+}
+
+function compareSequences() {
+  const normal = cleanSequence(document.getElementById("normal").value);
+  const mutant = cleanSequence(document.getElementById("mutant").value);
+
+  if (!validateSequence(normal) || !validateSequence(mutant)) {
+    alert("Enter valid reference and mutant protein sequences.");
+    return;
+  }
+
+  let differences = [];
+  let matches = 0;
+  let alignmentHTML = "";
+
+  const maxLength = Math.max(normal.length, mutant.length);
+  for (let i = 0; i < maxLength; i++) {
+    const a = normal[i] || "-";
+    const b = mutant[i] || "-";
+    if (a === b) matches++;
+    else differences.push({
+      position: i + 1,
+      reference: a,
+      mutant: b,
+      type: a === "-" ? "Insertion" :
+            b === "-" ? "Deletion" : "Substitution"
+    });
+
+    const cls = a === b ? "equal" : "changed";
+    alignmentHTML += '<span class="' + cls + '" title="Position ' +
+      (i + 1) + '">' + b + '</span>';
+    if ((i + 1) % 10 === 0) alignmentHTML += " ";
+    if ((i + 1) % 60 === 0) alignmentHTML += "<br>";
+  }
+
+  document.getElementById("lenN").textContent = normal.length;
+  document.getElementById("lenM").textContent = mutant.length;
+  document.getElementById("diffCount").textContent = differences.length;
+  document.getElementById("identity").textContent =
+    (100 * matches / maxLength).toFixed(2) + "%";
+  document.getElementById("alignment").innerHTML = alignmentHTML;
+
+  const details = differences.length
+    ? differences.map(d =>
+        "Position " + d.position + ": " + d.reference + " → " +
+        d.mutant + " (" + d.type + ")"
+      ).join("\n")
+    : "No differences detected.";
+
+  document.getElementById("changes").textContent = details;
+  lastReport =
+    "GENESIS AI — PROTEIN SEQUENCE COMPARISON\n" +
+    "UniProt accession: " + document.getElementById("accession").value + "\n" +
+    "Reference length: " + normal.length + "\n" +
+    "Mutant length: " + mutant.length + "\n" +
+    "Different aligned positions: " + differences.length + "\n" +
+    "Positional identity: " + (100 * matches / maxLength).toFixed(2) + "%\n\n" +
+    "Detected changes:\n" + details + "\n\n" +
+    "Reference sequence:\n" + normal + "\n\n" +
+    "Mutant sequence:\n" + mutant + "\n\n" +
+    "Limitations: positional comparison, not a clinical interpretation. " +
+    "Insertions/deletions require proper sequence alignment.";
+}
+
+function downloadReport() {
+  if (!lastReport) {
+    alert("Compare sequences before exporting a report.");
+    return;
+  }
+  const blob = new Blob([lastReport], {type: "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "GENESIS_AI_mutation_report.txt";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
