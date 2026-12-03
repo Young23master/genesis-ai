@@ -1,230 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GENESIS AI | 3D DNA Lab</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENESIS AI | Molecular Foundry</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #030712;
-  color: #e8faff;
-  font-family: Arial, sans-serif;
-}
-header {
-  text-align: center;
-  padding: 22px 10px;
-  border-bottom: 1px solid #164e63;
-  background: #07111f;
-}
-h1 {
-  color: #48f3ff;
-  letter-spacing: 4px;
-  margin: 0;
-}
-header p {
-  color: #93a4bf;
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-#dna-container {
-  width: 100%;
-  height: 60vh;
-  min-height: 320px;
-  touch-action: none;
-}
-#dna-container canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.panel { text-align: center; padding: 15px; }
-#status { color: #50ffb0; font-size: 12px; letter-spacing: 2px; }
-button {
-  background: #071d2b;
-  color: #8cf8ff;
-  border: 1px solid #20d9ed;
-  padding: 12px 18px;
-  margin: 8px 4px;
-  border-radius: 7px;
-  cursor: pointer;
-}
-button:hover { background: #12394b; }
-footer { text-align: center; color: #65758b; font-size: 11px; padding: 15px; }
-</style>
-</head>
+:root{--bg:#050611;--panel:#090b19;--line:#343044;--gold:#ffb94f;--orange:#ff792f;--cream:#f1d9c0;--cyan:#72e8ff;--muted:#8d8ca5;--pink:#ef77c9}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eeeaf5;font-family:Arial,Helvetica,sans-serif}
+#webgl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;z-index:3;border:1px solid var(--line);background:linear-gradient(135deg,rgba(9,10,24,.94),rgba(8,10,22,.76));border-radius:10px;box-shadow:0 8px 30px #0005}
+.top{left:10px;right:10px;top:8px;height:66px;display:flex;align-items:center;justify-content:space-between;padding:10px 18px}
+.logo{font-size:12px;font-weight:bold;letter-spacing:2.5px}.logo b{color:var(--gold)}.eyebrow{font-size:8px;color:var(--muted);letter-spacing:2px;margin-bottom:5px}.brandline{font-size:17px;font-weight:800;letter-spacing:2px}.brandline span{color:var(--gold)}.topright{display:flex;gap:20px;align-items:center}.tiny-stat{font-size:8px;color:var(--muted);letter-spacing:1px}.tiny-stat strong{display:block;color:#f4e8db;font-size:12px;margin-top:5px}
+.steps{left:10px;right:10px;top:81px;height:59px;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:6px}
+.step{border:1px solid #292a40;border-radius:5px;padding:7px 10px;background:#0b0c1b;min-width:0}.step.active{border-color:#a96b34;background:linear-gradient(130deg,#302014,#0b0c1b)}.step b{display:block;font-size:9px;letter-spacing:1.5px;color:#d9c6b5}.step span{font-size:8px;color:var(--muted);display:block;margin-top:4px}.step em{float:right;color:var(--gold);font-size:10px;font-style:normal}
+.hero{top:149px;left:10px;right:10px;bottom:150px;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 52% 50%,#3c201d25 0%,#070817 53%,#060611 100%)}
+.herohead{position:absolute;top:17px;left:20px;font-size:10px;letter-spacing:2px;font-weight:bold}.herohead small{display:block;color:var(--muted);font-size:8px;margin-top:7px;letter-spacing:1.2px;font-weight:normal}.leftinfo,.rightinfo{position:absolute;top:88px;width:150px;font-size:9px;color:#b0a8bd;line-height:1.8}.leftinfo{left:18px}.rightinfo{right:16px;text-align:right}.infohead{font-size:8px;color:var(--gold);letter-spacing:1.5px;margin-bottom:8px}.microline{height:2px;background:#2a2939;margin:7px 0}.microline i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--gold))}.hint{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:8px;letter-spacing:1.5px;color:#8f879b;white-space:nowrap}
+.bottom{left:10px;right:10px;bottom:28px;height:111px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px}
+.card{border:1px solid #333044;border-radius:6px;padding:9px 11px;background:rgba(9,10,24,.94);min-width:0;overflow:hidden}.cardhead{font-size:8px;letter-spacing:1.5px;color:#ddd0c8}.sub{font-size:7px;color:var(--muted);margin-top:5px}.chart{height:47px;position:relative;margin-top:4px;border-bottom:1px solid #29283a;background:repeating-linear-gradient(0deg,transparent 0 14px,#28263a 15px)}.dots{position:absolute;inset:4px 0 2px;background-image:radial-gradient(circle,#b8b5ce 1px,transparent 1.6px);background-size:9px 7px;clip-path:polygon(0 75%,7% 66%,14% 72%,21% 45%,28% 60%,35% 28%,42% 47%,49% 12%,56% 36%,63% 15%,70% 42%,77% 20%,84% 38%,91% 8%,100% 22%,100% 100%,0 100%);opacity:.7}
+.bars{margin-top:9px;display:grid;gap:5px}.barrow{display:flex;align-items:center;gap:6px;font-size:7px;color:#aaa1b6}.barrow span{width:35px}.barrow i{display:block;height:4px;background:#25273a;flex:1}.barrow i b{display:block;height:100%;background:linear-gradient(90deg,#bb682d,#ffc36a)}
+.plate{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}.well{aspect-ratio:1;border-radius:50%;background:#d8903e;box-shadow:0 0 4px #ed9b4a66}.well:nth-child(3n){background:#8e80ac}.well:nth-child(5n){background:#df5c70}.well:nth-child(7n){background:#46b8c8}
+.footer{position:fixed;z-index:4;left:20px;right:20px;bottom:7px;text-align:center;font-size:7px;color:#6f6d83;letter-spacing:1.6px}
+.controls{position:fixed;z-index:5;right:20px;top:155px;width:145px;pointer-events:auto;text-align:right}.controls button{border:1px solid #51404a;background:#0c0d1d;color:#e5d7cc;border-radius:4px;padding:6px 8px;font-size:9px;cursor:pointer;margin:3px}.controls button:hover{border-color:var(--gold);color:var(--gold)}.controls input{width:95px;accent-color:var(--gold);vertical-align:middle}
+#note{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px;background:#0b0d1d;border:1px solid #9a653a;border-radius:6px;color:#f4dfc9;font-size:11px;display:none}
+@media(max-width:700px){.top{height:56px;padding:8px}.brandline{font-size:12px}.topright .tiny-stat:nth-child(2){display:none}.steps{top:68px;height:54px;gap:3px;padding:4px}.step{padding:6px 4px}.step b{font-size:7px;letter-spacing:.5px}.step span{font-size:6px}.hero{top:130px;bottom:145px}.herohead{left:12px;font-size:8px}.leftinfo{left:10px;width:95px;font-size:7px}.rightinfo{right:8px;width:95px;font-size:7px}.controls{top:145px;right:7px;width:100px}.controls button{font-size:7px;padding:5px}.bottom{height:105px;bottom:25px;left:6px;right:6px;gap:4px;padding:4px}.card{padding:6px 5px}.cardhead{font-size:6px;letter-spacing:.7px}.sub{font-size:6px}.bars{gap:4px}.barrow{font-size:6px}.barrow span{width:22px}.plate{gap:2px}.footer{font-size:6px;letter-spacing:.6px}}
+</style></head>
 <body>
-<header>
-  <h1>GENESIS AI</h1>
-  <p>HUMAN GENETICS • MOLECULAR BIOLOGY</p>
-</header>
-
-<div id="dna-container"></div>
-
-<div class="panel">
-  <div id="status">INITIALIZING DNA ENGINE...</div>
-  <p>Drag to rotate • Scroll or pinch to zoom</p>
-  <button id="rotate">Pause Rotation</button>
-  <button id="reset">Reset View</button>
-  <p><a href="index.html" style="color:#48f3ff">← Return to Main Dashboard</a></p>
-</div>
-
-<footer>3D MOLECULAR VISUALIZATION • EDUCATIONAL MODEL</footer>
-
-<script type="module">
-import * as THREE from
-  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-
-const container = document.getElementById("dna-container");
-const status = document.getElementById("status");
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x030712);
-
-const camera = new THREE.PerspectiveCamera(
-  45, container.clientWidth / container.clientHeight, 0.1, 100
-);
-camera.position.set(0, 0, 16);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(container.clientWidth, container.clientHeight);
-container.appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-const light = new THREE.PointLight(0x00eaff, 100);
-light.position.set(5, 5, 8);
-scene.add(light);
-
-const dna = new THREE.Group();
-scene.add(dna);
-
-const cyan = new THREE.MeshStandardMaterial({
-  color: 0x00eaff, emissive: 0x003344, metalness: 0.3, roughness: 0.3
-});
-const purple = new THREE.MeshStandardMaterial({
-  color: 0xb46cff, emissive: 0x301044, metalness: 0.3, roughness: 0.3
-});
-
-const colors = [0xff5470, 0xffd166, 0x4dffb8, 0x68aaff];
-const baseMaterials = colors.map(color => new THREE.MeshStandardMaterial({ color }));
-
-const sphere = new THREE.SphereGeometry(0.09, 12, 12);
-const rod = new THREE.CylinderGeometry(0.025, 0.025, 1, 8);
-
-function connect(a, b, material) {
-  const direction = new THREE.Vector3().subVectors(b, a);
-  const mesh = new THREE.Mesh(rod, material);
-  mesh.position.copy(a).add(b).multiplyScalar(0.5);
-  mesh.scale.y = direction.length();
-  mesh.quaternion.setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0), direction.normalize()
-  );
-  dna.add(mesh);
-}
-
-const steps = 160;
-const turns = 5;
-const radius = 1.5;
-const height = 10;
-let previousA = null;
-let previousB = null;
-
-for (let i = 0; i <= steps; i++) {
-  const t = i / steps;
-  const angle = t * Math.PI * 2 * turns;
-  const y = (t - 0.5) * height;
-
-  const a = new THREE.Vector3(
-    radius * Math.cos(angle), y, radius * Math.sin(angle)
-  );
-  const b = new THREE.Vector3(
-    radius * Math.cos(angle + Math.PI), y,
-    radius * Math.sin(angle + Math.PI)
-  );
-
-  const beadA = new THREE.Mesh(sphere, cyan);
-  beadA.position.copy(a);
-  dna.add(beadA);
-
-  const beadB = new THREE.Mesh(sphere, purple);
-  beadB.position.copy(b);
-  dna.add(beadB);
-
-  if (previousA) {
-    connect(previousA, a, cyan);
-    connect(previousB, b, purple);
-  }
-
-  if (i % 5 === 0) {
-    connect(a, b, baseMaterials[Math.floor(i / 5) % 4]);
-  }
-
-  previousA = a;
-  previousB = b;
-}
-
-let rotating = true;
-let dragging = false;
-let lastX = 0;
-let lastY = 0;
-
-renderer.domElement.addEventListener("pointerdown", event => {
-  dragging = true;
-  lastX = event.clientX;
-  lastY = event.clientY;
-  renderer.domElement.setPointerCapture(event.pointerId);
-});
-
-renderer.domElement.addEventListener("pointermove", event => {
-  if (!dragging) return;
-  dna.rotation.y += (event.clientX - lastX) * 0.01;
-  dna.rotation.x += (event.clientY - lastY) * 0.01;
-  lastX = event.clientX;
-  lastY = event.clientY;
-});
-
-function stopDrag() { dragging = false; }
-renderer.domElement.addEventListener("pointerup", stopDrag);
-renderer.domElement.addEventListener("pointercancel", stopDrag);
-
-renderer.domElement.addEventListener("wheel", event => {
-  event.preventDefault();
-  camera.position.z = THREE.MathUtils.clamp(
-    camera.position.z + event.deltaY * 0.015, 7, 25
-  );
-}, { passive: false });
-
-document.getElementById("rotate").addEventListener("click", () => {
-  rotating = !rotating;
-  document.getElementById("rotate").textContent =
-    rotating ? "Pause Rotation" : "Resume Rotation";
-});
-
-document.getElementById("reset").addEventListener("click", () => {
-  dna.rotation.set(0, 0, 0);
-  camera.position.set(0, 0, 16);
-});
-
-function resize() {
-  const w = container.clientWidth;
-  const h = container.clientHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
-}
-
-window.addEventListener("resize", resize);
-status.textContent = "3D DNA ONLINE // INTERACTIVE MODE";
-
-function animate() {
-  requestAnimationFrame(animate);
-  if (rotating && !dragging) dna.rotation.y += 0.004;
-  renderer.render(scene, camera);
-}
-animate();
-</script>
-</body>
-</html>
+<canvas id="webgl"></canvas>
+<header class="ui top"><div><div class="eyebrow">GENESIS AI • HUMAN GENETICS RESEARCH SYSTEM</div><div class="brandline"><span>MOLECULAR</span> FOUNDRY <span style="color:#eeeaf5">/ LIVE</span></div></div><div class="topright"><div class="tiny-stat">SESSION<strong>DNA-HELIX-01</strong></div><div class="tiny-stat">RENDER MODE<strong>REAL-TIME 3D</strong></div><div class="tiny-stat">SYSTEM TIME<strong id="clock">00:00:00</strong></div></div></header>
+<nav class="ui steps"><div class="step active"><b>SCAN <em>01</em></b><span>Structure mapping</span></div><div class="step"><b>DESIGN <em>02</em></b><span>Model assembly</span></div><div class="step"><b>SYNTH <em>03</em></b><span>Sequence lab</span></div><div class="step"><b>DOSE <em>04</em></b><span>Variant review</span></div><div class="step"><b>READ <em>05</em></b><span>Signal analysis</span></div><div class="step"><b>RE-CUT <em>06</em></b><span>Model iteration</span></div></nav>
+<section class="ui hero"><div class="herohead">TARGET STRUCTURE • LIVE<small>DNA DOUBLE HELIX / ILLUSTRATIVE MOLECULAR VIEW</small></div><div class="leftinfo"><div class="infohead">MOLECULAR READOUT</div>STRANDS <span id="strandCount">02</span><div class="microline"><i style="width:83%"></i></div>BASE PAIRS <span id="pairCount">36</span><div class="microline"><i style="width:66%"></i></div>ROTATION <span id="rotStatus">ACTIVE</span><div class="microline"><i style="width:90%"></i></div><br>CHAIN A <span style="color:#ffc46a">GOLD</span><br>CHAIN B <span style="color:#f0d6bd">IVORY</span><br>BASE LINKS <span style="color:#ff8d43">AMBER</span></div><div class="rightinfo"><div class="infohead">SCENE TELEMETRY</div>PARTICLES <span id="particleCount">240</span><div class="microline"><i style="width:75%"></i></div>CAMERA <span id="camStatus">ORBIT</span><div class="microline"><i style="width:58%"></i></div>RENDER <span style="color:#7fe7b1">ONLINE</span><br><br><span style="color:#d2b3a0">VISUAL MODEL</span><br><span style="font-size:8px">Not atomic coordinates</span></div><div class="hint">DRAG TO ORBIT • SCROLL TO ZOOM • CLICK A MOLECULAR BEAD</div></section>
+<aside class="controls"><button id="spin">AUTO ROTATE: ON</button><br><button id="reset">RESET CAMERA</button><br><label style="font-size:8px;color:#aaa1b6">HELIX SCALE <input id="scale" type="range" min=".7" max="1.5" step=".05" value="1"></label><label style="font-size:8px;color:#aaa1b6">PAIR COUNT <input id="pairs" type="range" min="18" max="60" step="1" value="36"></label></aside>
+<section class="ui bottom"><div class="card"><div class="cardhead">I • AFFINITY / SIGNAL</div><div class="sub">Illustrative particle distribution</div><div class="chart"><div class="dots"></div></div><div class="sub">LOW SIGNAL <span style="float:right;color:var(--gold)">HIGH SIGNAL</span></div></div><div class="card"><div class="cardhead">II • SYNTH LINE</div><div class="sub">Model component intensity</div><div class="bars"><div class="barrow"><span>CHAIN A</span><i><b style="width:82%"></b></i></div><div class="barrow"><span>CHAIN B</span><i><b style="width:68%"></b></i></div><div class="barrow"><span>BASES</span><i><b style="width:91%"></b></i></div><div class="barrow"><span>ATOMS</span><i><b style="width:54%"></b></i></div></div><div class="sub">STATUS: <span style="color:#8ee7b4">VISUALIZATION READY</span></div></div><div class="card"><div class="cardhead">III • PARTICLE ARRAY <span style="float:right;color:#e87780">● LIVE</span></div><div class="sub">Color-coded scene particles</div><div class="plate" id="plate"></div><div class="sub">SIMULATED DISPLAY • NOT EXPERIMENTAL DATA</div></div></section>
+<div class="footer">GENESIS AI • MOLECULAR EXPLORER • EDUCATIONAL VISUALIZATION • NO CLINICAL OR EXPERIMENTAL CLAIMS</div><div id="note"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{const canvas=document.querySelector('#webgl'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x050611);renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050611,.012);const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,0,9.5);
+scene.add(new THREE.AmbientLight(0xb5b4d5,1.6));const l1=new THREE.PointLight(0xff9b3e,45,24);l1.position.set(3,4,5);scene.add(l1);const l2=new THREE.PointLight(0x73e8ff,22,22);l2.position.set(-4,-1,3);scene.add(l2);const l3=new THREE.PointLight(0xffe0c1,20,20);l3.position.set(0,-4,-3);scene.add(l3);
+const root=new THREE.Group();scene.add(root);const sphereGeo=new THREE.SphereGeometry(1,16,12);const gold=new THREE.MeshStandardMaterial({color:0xffa62f,roughness:.34,metalness:.32,emissive:0x5b2100,emissiveIntensity:.42});const ivory=new THREE.MeshStandardMaterial({color:0xf1d9c0,roughness:.4,metalness:.22,emissive:0x4b2c1a,emissiveIntensity:.25});const amber=new THREE.MeshStandardMaterial({color:0xff8a36,roughness:.3,metalness:.3,emissive:0x6a2500,emissiveIntensity:.45});const cyan=new THREE.MeshStandardMaterial({color:0x73e8ff,emissive:0x167b9c,emissiveIntensity:.7,roughness:.25});const pink=new THREE.MeshStandardMaterial({color:0xef77c9,emissive:0x5a1647,emissiveIntensity:.5});
+let interact=[],strandA=[],strandB=[],links=[],floating=[],theta=0,phi=0,zoom=9.5,scale=1,auto=true,drag=false,lastX=0,lastY=0;
+function ball(pos,r,mat,data){const m=new THREE.Mesh(sphereGeo,mat);m.position.copy(pos);m.scale.setScalar(r);m.userData=data||{};root.add(m);interact.push(m);return m}
+function curveTube(points,mat,r){const curve=new THREE.CatmullRomCurve3(points);const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(100,points.length*7),r,8,false),mat);root.add(m);return m}
+function clear(){while(root.children.length){let o=root.children.pop();o.geometry?.dispose();}}
+function build(n){clear();interact=[];strandA=[];strandB=[];links=[];floating=[];let pa=[],pb=[];for(let i=0;i<n;i++){const t=i*.46,y=(i-(n-1)/2)*.145;const a=new THREE.Vector3(Math.cos(t)*1.05,y,Math.sin(t)*1.05),b=new THREE.Vector3(Math.cos(t+Math.PI)*1.05,y,Math.sin(t+Math.PI)*1.05);pa.push(a);pb.push(b);strandA.push(ball(a,.14,gold,{name:'Gold strand bead '+(i+1),type:'Strand A'}));strandB.push(ball(b,.14,ivory,{name:'Ivory strand bead '+(i+1),type:'Strand B'}));const mid=a.clone().add(b).multiplyScalar(.5);const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.025,.045,a.distanceTo(b),8),i%4===0?cyan:amber);cyl.position.copy(mid);cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());cyl.userData={name:'Base pair '+(i+1),type:'Illustrative base link'};root.add(cyl);links.push(cyl);interact.push(cyl);for(let k=0;k<2;k++){const p=a.clone().lerp(b,.25+k*.5);ball(p,.045,k?ivory:amber,{name:'Base detail '+(i+1),type:'Base marker'});}}
+curveTube(pa,gold,.075);curveTube(pb,ivory,.075);
+for(let i=0;i<180;i++){const t=i*2.399,rad=1.6+(i%7)*.24,y=((i*47)%100)/100*n*.145-n*.0725;const p=new THREE.Vector3(Math.cos(t)*rad,y,Math.sin(t)*rad);const mats=[cyan,pink,amber,ivory,gold];const m=ball(p,.035+(i%4)*.014,mats[i%5],{name:'Floating particle '+(i+1),type:'Decorative particle'});floating.push(m);}
+document.querySelector('#pairCount').textContent=n;document.querySelector('#particleCount').textContent=180+n*4;}
+build(36);document.querySelector('#plate').innerHTML=Array.from({length:96},()=>'<i class="well"></i>').join('');
+const starsG=new THREE.BufferGeometry(),pos=[];for(let i=0;i<900;i++)pos.push((Math.random()-.5)*24,(Math.random()-.5)*18,(Math.random()-.5)*16-3);starsG.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const stars=new THREE.Points(starsG,new THREE.PointsMaterial({color:0x8b91b5,size:.018,transparent:true,opacity:.75}));scene.add(stars);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){theta+=(e.clientX-lastX)*.006;phi=Math.max(-1,Math.min(1,phi+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);canvas.addEventListener('wheel',e=>{zoom=Math.max(5,Math.min(16,zoom+e.deltaY*.008));camera.position.z=zoom;e.preventDefault()},{passive:false});
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX/r.width)*2-1,-(e.clientY/r.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(interact,false)[0];if(hit){const d=hit.object.userData;const note=document.querySelector('#note');note.style.display='block';note.textContent=(d.name||'Molecular element')+' — '+(d.type||'3D model element')+'. Educational visual only.';setTimeout(()=>note.style.display='none',2300)}});
+document.querySelector('#spin').onclick=()=>{auto=!auto;document.querySelector('#spin').textContent='AUTO ROTATE: '+(auto?'ON':'OFF');document.querySelector('#rotStatus').textContent=auto?'ACTIVE':'PAUSED'};document.querySelector('#reset').onclick=()=>{theta=0;phi=0;zoom=9.5;camera.position.set(0,0,zoom);auto=true;document.querySelector('#spin').textContent='AUTO ROTATE: ON';document.querySelector('#rotStatus').textContent='ACTIVE'};document.querySelector('#scale').oninput=e=>{scale=+e.target.value;root.scale.setScalar(scale)};document.querySelector('#pairs').oninput=e=>build(+e.target.value);
+let seconds=0;setInterval(()=>{seconds++;document.querySelector('#clock').textContent=new Date().toLocaleTimeString('en-GB',{hour12:false})},1000);
+function animate(){requestAnimationFrame(animate);if(auto&&!drag)theta+=.002;root.rotation.set(phi,theta,0);stars.rotation.y+=.0005;renderer.render(scene,camera)}animate();
+})();
+</script></body></html>
