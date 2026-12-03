@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENESIS AI | 3D DNA Lab</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #030712;
+  color: #e8faff;
+  font-family: Arial, sans-serif;
+}
+header {
+  text-align: center;
+  padding: 22px 10px;
+  border-bottom: 1px solid #164e63;
+  background: #07111f;
+}
+h1 {
+  color: #48f3ff;
+  letter-spacing: 4px;
+  margin: 0;
+}
+header p {
+  color: #93a4bf;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+#dna-container {
+  width: 100%;
+  height: 60vh;
+  min-height: 320px;
+  touch-action: none;
+}
+#dna-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.panel { text-align: center; padding: 15px; }
+#status { color: #50ffb0; font-size: 12px; letter-spacing: 2px; }
+button {
+  background: #071d2b;
+  color: #8cf8ff;
+  border: 1px solid #20d9ed;
+  padding: 12px 18px;
+  margin: 8px 4px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+button:hover { background: #12394b; }
+footer { text-align: center; color: #65758b; font-size: 11px; padding: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GENESIS AI</h1>
+  <p>HUMAN GENETICS • MOLECULAR BIOLOGY</p>
+</header>
+
+<div id="dna-container"></div>
+
+<div class="panel">
+  <div id="status">INITIALIZING DNA ENGINE...</div>
+  <p>Drag to rotate • Scroll or pinch to zoom</p>
+  <button id="rotate">Pause Rotation</button>
+  <button id="reset">Reset View</button>
+  <p><a href="index.html" style="color:#48f3ff">← Return to Main Dashboard</a></p>
+</div>
+
+<footer>3D MOLECULAR VISUALIZATION • EDUCATIONAL MODEL</footer>
+
+<script type="module">
+import * as THREE from
+  "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+const container = document.getElementById("dna-container");
+const status = document.getElementById("status");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030712);
+
+const camera = new THREE.PerspectiveCamera(
+  45, container.clientWidth / container.clientHeight, 0.1, 100
+);
+camera.position.set(0, 0, 16);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+const light = new THREE.PointLight(0x00eaff, 100);
+light.position.set(5, 5, 8);
+scene.add(light);
+
+const dna = new THREE.Group();
+scene.add(dna);
+
+const cyan = new THREE.MeshStandardMaterial({
+  color: 0x00eaff, emissive: 0x003344, metalness: 0.3, roughness: 0.3
+});
+const purple = new THREE.MeshStandardMaterial({
+  color: 0xb46cff, emissive: 0x301044, metalness: 0.3, roughness: 0.3
+});
+
+const colors = [0xff5470, 0xffd166, 0x4dffb8, 0x68aaff];
+const baseMaterials = colors.map(color => new THREE.MeshStandardMaterial({ color }));
+
+const sphere = new THREE.SphereGeometry(0.09, 12, 12);
+const rod = new THREE.CylinderGeometry(0.025, 0.025, 1, 8);
+
+function connect(a, b, material) {
+  const direction = new THREE.Vector3().subVectors(b, a);
+  const mesh = new THREE.Mesh(rod, material);
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.scale.y = direction.length();
+  mesh.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0), direction.normalize()
+  );
+  dna.add(mesh);
+}
+
+const steps = 160;
+const turns = 5;
+const radius = 1.5;
+const height = 10;
+let previousA = null;
+let previousB = null;
+
+for (let i = 0; i <= steps; i++) {
+  const t = i / steps;
+  const angle = t * Math.PI * 2 * turns;
+  const y = (t - 0.5) * height;
+
+  const a = new THREE.Vector3(
+    radius * Math.cos(angle), y, radius * Math.sin(angle)
+  );
+  const b = new THREE.Vector3(
+    radius * Math.cos(angle + Math.PI), y,
+    radius * Math.sin(angle + Math.PI)
+  );
+
+  const beadA = new THREE.Mesh(sphere, cyan);
+  beadA.position.copy(a);
+  dna.add(beadA);
+
+  const beadB = new THREE.Mesh(sphere, purple);
+  beadB.position.copy(b);
+  dna.add(beadB);
+
+  if (previousA) {
+    connect(previousA, a, cyan);
+    connect(previousB, b, purple);
+  }
+
+  if (i % 5 === 0) {
+    connect(a, b, baseMaterials[Math.floor(i / 5) % 4]);
+  }
+
+  previousA = a;
+  previousB = b;
+}
+
+let rotating = true;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  dragging = true;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+  if (!dragging) return;
+  dna.rotation.y += (event.clientX - lastX) * 0.01;
+  dna.rotation.x += (event.clientY - lastY) * 0.01;
+  lastX = event.clientX;
+  lastY = event.clientY;
+});
+
+function stopDrag() { dragging = false; }
+renderer.domElement.addEventListener("pointerup", stopDrag);
+renderer.domElement.addEventListener("pointercancel", stopDrag);
+
+renderer.domElement.addEventListener("wheel", event => {
+  event.preventDefault();
+  camera.position.z = THREE.MathUtils.clamp(
+    camera.position.z + event.deltaY * 0.015, 7, 25
+  );
+}, { passive: false });
+
+document.getElementById("rotate").addEventListener("click", () => {
+  rotating = !rotating;
+  document.getElementById("rotate").textContent =
+    rotating ? "Pause Rotation" : "Resume Rotation";
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  dna.rotation.set(0, 0, 0);
+  camera.position.set(0, 0, 16);
+});
+
+function resize() {
+  const w = container.clientWidth;
+  const h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+
+window.addEventListener("resize", resize);
+status.textContent = "3D DNA ONLINE // INTERACTIVE MODE";
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (rotating && !dragging) dna.rotation.y += 0.004;
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
